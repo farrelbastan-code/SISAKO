@@ -1,0 +1,9 @@
+build/
+dist/
+nbproject/private/
+*.class
+*.csv
+rekap_*.txt
+laporan_*.txt
+kwitansi_*.txt
+.DS_Store
