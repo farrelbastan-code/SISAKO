@@ -1,8 +1,8 @@
 import basisdata.*;
-import berkas.EksporRekapKost;
 import java.time.LocalDate;
-import java.util.List;
+import layanan.*;
 import model.*;
+import pola.DendaProgresif;
 import transaksi.KontrakSewa;
 
 public class AplikasiSISAKO {
@@ -12,38 +12,36 @@ public class AplikasiSISAKO {
             PenghuniDAO penghuniDAO = DAOFactory.buatPenghuniDAO(DAOFactory.SumberData.MYSQL);
             KontrakSewaDAO kontrakDAO = DAOFactory.buatKontrakDAO(DAOFactory.SumberData.MYSQL);
 
-            // 1. Uji Simpan & Baca Ulang (Create & Read)
-            if (kamarDAO.cariKode("KMR-999") == null) {
-                kamarDAO.simpan(new KamarReguler("KMR-999", "Z-99", 1, 700_000,
-                        StatusKamar.TERSEDIA, 1, LocalDate.now()));
-                System.out.println("BERHASIL simpan kamar uji KMR-999 ke MySQL.");
-            }
+            ManajemenKost manajemen = new ManajemenKost();
+            manajemen.muatUlangKamar(kamarDAO.semua());
+            manajemen.muatUlangPenghuni(penghuniDAO.semua());
+            manajemen.muatUlangKontrak(kontrakDAO.semua());
 
-            // 2. Uji Baca Seluruh Entitas dari MySQL
-            List<UnitKamar> daftarKamar = kamarDAO.semua();
-            List<Penghuni> daftarPenghuni = penghuniDAO.semua();
-            List<KontrakSewa> daftarKontrak = kontrakDAO.semua();
+            LayananSewaKost layananSewa = new LayananSewaKost(kamarDAO, penghuniDAO, kontrakDAO, manajemen);
 
-            System.out.println("Jumlah kamar di MySQL   : " + daftarKamar.size());
-            System.out.println("Jumlah penghuni di MySQL: " + daftarPenghuni.size());
-            System.out.println("Jumlah kontrak di MySQL : " + daftarKontrak.size());
+            // 1. Jalankan thread pemantau latar belakang
+            PemantauJatuhTempoKost pemantau = new PemantauJatuhTempoKost(
+                    manajemen, 2_000, pesan -> System.out.println("[THREAD] " + pesan));
+            pemantau.mulai();
 
-            // 3. Uji Ekspor CSV, Laporan Keuangan TXT, dan Kwitansi
-            EksporRekapKost ekspor = new EksporRekapKost();
-            ekspor.tulisCSVKamar("rekap_kamar_sisako.csv", daftarKamar);
-            ekspor.tulisLaporanKeuangan("laporan_keuangan_sisako.txt", daftarKamar, daftarKontrak);
-            if (!daftarKontrak.isEmpty()) {
-                ekspor.cetakKwitansiKontrak("kwitansi_" + daftarKontrak.get(0).getNomorKontrak() + ".txt",
-                        daftarKontrak.get(0));
-            }
-            System.out.println("SUKSES: Seluruh berkas CSV, Laporan TXT, dan Kwitansi berhasil dibuat!");
+            // 2. Uji transaksi Check-In pada kamar KMR-101 (A-01)
+            UnitKamar kamarUji = manajemen.cariKamarByKode("KMR-101");
+            Penghuni penyewaUji = manajemen.cariPenghuniByNik("1271011508050002");
+            PengelolaKost admin = new PengelolaKost("ADM-01", "Admin Kost");
 
-            // 4. Bersihkan data uji KMR-999 (Delete)
-            kamarDAO.hapus("KMR-999");
-            System.out.println("BERHASIL menghapus data uji KMR-999.");
+            KontrakSewa kontrakBaru = layananSewa.prosesCheckIn(penyewaUji, admin, kamarUji, 1, 250_000);
+            System.out.println("Check-In Sukses: " + kontrakBaru.getNomorKontrak()
+                    + " | Status KMR-101 sekarang: " + kamarUji.getStatusKamar().getLabel());
 
+            // 3. Uji transaksi Check-Out dan bersihkan kontrak uji
+            layananSewa.prosesCheckOut(kontrakBaru, LocalDate.now(), new DendaProgresif());
+            System.out.println("Check-Out Sukses | Status KMR-101 kembali: " + kamarUji.getStatusKamar().getLabel());
+            kontrakDAO.hapus(kontrakBaru.getNomorKontrak());
+
+            pemantau.hentikan();
+            System.out.println("SUKSES: Seluruh layanan bisnis dan thread pemantau berjalan baik!");
         } catch (Exception e) {
-            System.err.println("Terjadi kesalahan: " + e.getMessage());
+            System.err.println("Galat layanan: " + e.getMessage());
         }
     }
 }
