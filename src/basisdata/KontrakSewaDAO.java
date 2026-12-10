@@ -1,13 +1,13 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Interface.java to edit this template
- */
+// Dibantu AI untuk mendefinisikan interface DAO transaksi KontrakSewa
 package basisdata;
 
-/**
- *
- * @author ASUS
- */
+import eksepsi.KesalahanDatabaseKostException;
+import java.util.List;
+import transaksi.KontrakSewa;
+
 public interface KontrakSewaDAO {
-    
+    void simpan(KontrakSewa kontrak) throws KesalahanDatabaseKostException;
+    void perbaruiSelesai(KontrakSewa kontrak) throws KesalahanDatabaseKostException;
+    void hapus(String nomorKontrak) throws KesalahanDatabaseKostException;
+    List<KontrakSewa> semua() throws KesalahanDatabaseKostException;
 }

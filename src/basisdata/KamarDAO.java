@@ -1,13 +1,14 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Interface.java to edit this template
- */
+// Dibantu AI untuk mendefinisikan interface DAO entitas UnitKamar tanpa ketergantungan JDBC
 package basisdata;
 
-/**
- *
- * @author ASUS
- */
+import eksepsi.KesalahanDatabaseKostException;
+import java.util.List;
+import model.UnitKamar;
+
 public interface KamarDAO {
-    
+    void simpan(UnitKamar kamar) throws KesalahanDatabaseKostException;
+    void perbarui(UnitKamar kamar) throws KesalahanDatabaseKostException;
+    void hapus(String kodeKamar) throws KesalahanDatabaseKostException;
+    UnitKamar cariKode(String kodeKamar) throws KesalahanDatabaseKostException;
+    List<UnitKamar> semua() throws KesalahanDatabaseKostException;
 }

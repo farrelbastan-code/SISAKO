@@ -1,13 +1,26 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+// Dibantu AI untuk menerapkan Factory Method dalam pembuatan objek DAO SISAKO
 package basisdata;
 
-/**
- *
- * @author ASUS
- */
 public class DAOFactory {
-    
+    public enum SumberData {
+        MYSQL
+    }
+
+    public static KamarDAO buatKamarDAO(SumberData sumber) {
+        return switch (sumber) {
+            case MYSQL -> new KamarDAOMySQL();
+        };
+    }
+
+    public static PenghuniDAO buatPenghuniDAO(SumberData sumber) {
+        return switch (sumber) {
+            case MYSQL -> new PenghuniDAOMySQL();
+        };
+    }
+
+    public static KontrakSewaDAO buatKontrakDAO(SumberData sumber) {
+        return switch (sumber) {
+            case MYSQL -> new KontrakSewaDAOMySQL();
+        };
+    }
 }
