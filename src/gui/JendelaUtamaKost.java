@@ -1,4 +1,4 @@
-// Dibantu AI untuk menyusun JendelaUtamaKost modern dengan header gradien, kartu KPI, dan tabel bergaya SaaS
+// Dibantu AI untuk menyusun JendelaUtamaKost v1.5 dengan tab kapsul modern, kartu KPI, dan ikon vektor
 package gui;
 
 import eksepsi.SisakoException;
@@ -24,19 +24,19 @@ public class JendelaUtamaKost extends JFrame {
     private final JLabel nilaiKamarTerisi = new JLabel("0");
     private final JLabel nilaiPendapatan = new JLabel("Rp 0");
 
-    // Komponen Tab 1: Unit Kamar
+    // Komponen Tab Unit Kamar
     private final ModelTabelKamar modelKamar = new ModelTabelKamar();
     private final JTable tabelKamar = new JTable(modelKamar);
     private final JTextField isiCariKamar = GayaUI.buatInputCari(16, "Cari kode, nomor, atau tipe...");
     private final JComboBox<String> filterTipeKamar = new JComboBox<>(new String[]{"Semua", "Reguler", "AC", "VIP"});
     private final JComboBox<String> urutKamarBox = new JComboBox<>(new String[]{"Status & Nomor", "Tarif Termurah"});
 
-    // Komponen Tab 2: Data Penghuni
+    // Komponen Tab Data Penghuni
     private final ModelTabelPenghuni modelPenghuni = new ModelTabelPenghuni();
     private final JTable tabelPenghuni = new JTable(modelPenghuni);
     private final JTextField isiCariPenghuni = GayaUI.buatInputCari(20, "Cari NIK, nama, atau pekerjaan...");
 
-    // Komponen Tab 3: Transaksi Sewa & Check-Out
+    // Komponen Tab Transaksi Sewa & Check-Out
     private final ModelTabelKontrak modelKontrak = new ModelTabelKontrak();
     private final JTable tabelKontrak = new JTable(modelKontrak);
     private final JComboBox<SkemaDendaKost> pilihSkemaDenda = new JComboBox<>(
@@ -69,11 +69,12 @@ public class JendelaUtamaKost extends JFrame {
         add(buatPanelHeaderDanKPI(), BorderLayout.NORTH);
 
         JTabbedPane tabUtama = new JTabbedPane();
-        tabUtama.setBorder(new EmptyBorder(2, 16, 6, 16));
+        tabUtama.setBorder(new EmptyBorder(4, 16, 8, 16));
         tabUtama.setBackground(GayaUI.LATAR_UTAMA);
-        tabUtama.addTab("  1. Manajemen Unit Kamar  ", buatTabKamar());
-        tabUtama.addTab("  2. Data Penghuni  ", buatTabPenghuni());
-        tabUtama.addTab("  3. Transaksi Sewa & Check-Out  ", buatTabKontrak());
+        tabUtama.addTab("Manajemen Unit Kamar", buatTabKamar());
+        tabUtama.addTab("Data Penghuni", buatTabPenghuni());
+        tabUtama.addTab("Transaksi Sewa & Check-Out", buatTabKontrak());
+        GayaUI.percantikTab(tabUtama);
         add(tabUtama, BorderLayout.CENTER);
 
         add(buatFooterStatus(), BorderLayout.SOUTH);
@@ -115,7 +116,7 @@ public class JendelaUtamaKost extends JFrame {
         labelStatus.setFont(GayaUI.font(Font.PLAIN, 12f));
         labelStatus.setForeground(new Color(51, 65, 85));
 
-        JLabel infoVersi = new JLabel("SISAKO Desktop v1.0  •  Arsitektur MVC & DAO MySQL");
+        JLabel infoVersi = new JLabel("SISAKO Desktop v1.5  •  Arsitektur MVC & DAO MySQL");
         infoVersi.setFont(GayaUI.font(Font.BOLD, 11.5f));
         infoVersi.setForeground(GayaUI.TEKS_SEKUNDER);
 
@@ -124,19 +125,19 @@ public class JendelaUtamaKost extends JFrame {
         return panelBawah;
     }
 
-    // --- TAB 1: UNIT KAMAR ---
+    // --- TAB UNIT KAMAR ---
     private JPanel buatTabKamar() {
         JPanel kartu = GayaUI.buatWadahKartu();
 
         GayaUI.percantikComboBox(filterTipeKamar);
         GayaUI.percantikComboBox(urutKamarBox);
 
-        JButton btnCari = GayaUI.buatTombol("Cari", GayaUI.GayaTombol.NETRAL, "🔍");
-        JButton btnTambah = GayaUI.buatTombol("Tambah Kamar", GayaUI.GayaTombol.PRIMER, "+");
-        JButton btnUbah = GayaUI.buatTombol("Ubah", GayaUI.GayaTombol.NETRAL, "✎");
-        JButton btnHapus = GayaUI.buatTombol("Hapus", GayaUI.GayaTombol.BAHAYA, "✕");
-        JButton btnEkspor = GayaUI.buatTombol("Ekspor CSV & Laporan", GayaUI.GayaTombol.SUKSES, "↓");
-        JButton btnMuat = GayaUI.buatTombol("Muat Ulang", GayaUI.GayaTombol.NETRAL, "↻");
+        JButton btnCari = GayaUI.buatTombol("Cari", GayaUI.GayaTombol.NETRAL, "CARI");
+        JButton btnTambah = GayaUI.buatTombol("Tambah Kamar", GayaUI.GayaTombol.PRIMER, "TAMBAH");
+        JButton btnUbah = GayaUI.buatTombol("Ubah", GayaUI.GayaTombol.NETRAL, "UBAH");
+        JButton btnHapus = GayaUI.buatTombol("Hapus", GayaUI.GayaTombol.BAHAYA, "HAPUS");
+        JButton btnEkspor = GayaUI.buatTombol("Ekspor CSV & Laporan", GayaUI.GayaTombol.SUKSES, "UNDUH");
+        JButton btnMuat = GayaUI.buatTombol("Muat Ulang", GayaUI.GayaTombol.NETRAL, "SEGARKAN");
 
         // Aturan Job Sheet 9: setiap ActionListener hanya 1 baris pemanggilan method
         isiCariKamar.addActionListener(e -> aksiSaringKamar());
@@ -186,14 +187,14 @@ public class JendelaUtamaKost extends JFrame {
         return kartu;
     }
 
-    // --- TAB 2: DATA PENGHUNI ---
+    // --- TAB DATA PENGHUNI ---
     private JPanel buatTabPenghuni() {
         JPanel kartu = GayaUI.buatWadahKartu();
 
-        JButton btnCari = GayaUI.buatTombol("Cari Penghuni", GayaUI.GayaTombol.NETRAL, "🔍");
-        JButton btnTambah = GayaUI.buatTombol("Tambah Penghuni", GayaUI.GayaTombol.PRIMER, "+");
-        JButton btnUbah = GayaUI.buatTombol("Ubah Data", GayaUI.GayaTombol.NETRAL, "✎");
-        JButton btnHapus = GayaUI.buatTombol("Hapus", GayaUI.GayaTombol.BAHAYA, "✕");
+        JButton btnCari = GayaUI.buatTombol("Cari Penghuni", GayaUI.GayaTombol.NETRAL, "CARI");
+        JButton btnTambah = GayaUI.buatTombol("Tambah Penghuni", GayaUI.GayaTombol.PRIMER, "TAMBAH");
+        JButton btnUbah = GayaUI.buatTombol("Ubah Data", GayaUI.GayaTombol.NETRAL, "UBAH");
+        JButton btnHapus = GayaUI.buatTombol("Hapus", GayaUI.GayaTombol.BAHAYA, "HAPUS");
 
         isiCariPenghuni.addActionListener(e -> aksiCariPenghuni());
         btnCari.addActionListener(e -> aksiCariPenghuni());
@@ -229,7 +230,7 @@ public class JendelaUtamaKost extends JFrame {
         return kartu;
     }
 
-    // --- TAB 3: TRANSAKSI SEWA & CHECK-OUT ---
+    // --- TAB TRANSAKSI SEWA & CHECK-OUT ---
     private JPanel buatTabKontrak() {
         JPanel kartu = GayaUI.buatWadahKartu();
 
@@ -244,10 +245,10 @@ public class JendelaUtamaKost extends JFrame {
             }
         });
 
-        JButton btnCheckIn = GayaUI.buatTombol("Check-In (Sewa Baru)", GayaUI.GayaTombol.PRIMER, "+");
-        JButton btnCheckOut = GayaUI.buatTombol("Check-Out (Selesai)", GayaUI.GayaTombol.SUKSES, "✓");
-        JButton btnKwitansi = GayaUI.buatTombol("Cetak Kwitansi (.txt)", GayaUI.GayaTombol.NETRAL, "📄");
-        JButton btnHapusKontrak = GayaUI.buatTombol("Hapus Riwayat", GayaUI.GayaTombol.BAHAYA, "✕");
+        JButton btnCheckIn = GayaUI.buatTombol("Check-In (Sewa Baru)", GayaUI.GayaTombol.PRIMER, "TAMBAH");
+        JButton btnCheckOut = GayaUI.buatTombol("Check-Out (Selesai)", GayaUI.GayaTombol.SUKSES, "CEKLIS");
+        JButton btnKwitansi = GayaUI.buatTombol("Cetak Kwitansi (.txt)", GayaUI.GayaTombol.NETRAL, "DOKUMEN");
+        JButton btnHapusKontrak = GayaUI.buatTombol("Hapus Riwayat", GayaUI.GayaTombol.BAHAYA, "HAPUS");
 
         pilihSkemaDenda.addActionListener(e -> aksiGantiSkemaDenda());
         btnCheckIn.addActionListener(e -> aksiCheckIn());
@@ -324,7 +325,7 @@ public class JendelaUtamaKost extends JFrame {
         labelStatus.setText(teks);
     }
 
-    // --- AKSI TAB 1 (UNIT KAMAR) ---
+    // --- AKSI TAB UNIT KAMAR ---
 
     private void aksiSaringKamar() {
         boolean termurah = urutKamarBox.getSelectedIndex() == 1;
@@ -405,7 +406,7 @@ public class JendelaUtamaKost extends JFrame {
         }
     }
 
-    // --- AKSI TAB 2 (PENGHUNI) ---
+    // --- AKSI TAB PENGHUNI ---
 
     private void aksiCariPenghuni() {
         modelPenghuni.muat(kontrol.daftarPenghuniTampil(isiCariPenghuni.getText()));
@@ -461,7 +462,7 @@ public class JendelaUtamaKost extends JFrame {
         }
     }
 
-    // --- AKSI TAB 3 (TRANSAKSI SEWA & CHECK-OUT) ---
+    // --- AKSI TAB TRANSAKSI SEWA & CHECK-OUT ---
 
     private void aksiGantiSkemaDenda() {
         modelKontrak.aturSkemaDenda((SkemaDendaKost) pilihSkemaDenda.getSelectedItem());
